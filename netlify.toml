@@ -1,0 +1,24 @@
+# netlify.toml — standard React (Vite) + Netlify Functions configuration.
+# Functions live in a root-level `serverless/` directory to avoid Windows
+# pathing issues under the netlify/ subfolder. netlify dev auto-detects Vite.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# Functions directory declared ONCE here (not also under [build]) to avoid any
+# discovery ambiguity. zisi (zip-it-and-ship-it) bundler for reliable
+# cross-platform builds. Functions are CommonJS .js (serverless/package.json
+# pins {"type":"commonjs"}). The dev script also passes --functions serverless
+# as a belt-and-suspenders override.
+[functions]
+  directory = "serverless"
+  node_bundler = "zisi"
+
+# SPA fallback — placed LAST. Netlify serves static assets and /.netlify/functions/*
+# before any redirect, so this catch-all only handles real (non-function) page
+# routes, mapping them to the SPA entry.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

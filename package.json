@@ -1,0 +1,27 @@
+{
+  "name": "myportfolios",
+  "version": "1.0.0",
+  "description": "Multi-currency portfolio dashboard with live Yahoo Finance quotes, FX conversion, P&L, dividends, heatmap, rebalancing alerts, advanced analytics, and EN/AR localization.",
+  "type": "module",
+  "scripts": {
+    "dev": "netlify dev --functions serverless",
+    "dev:vite": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "recharts": "2.15.0",
+    "xlsx": "^0.18.5"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^4.3.1",
+    "netlify-cli": "^17.36.1",
+    "vite": "^5.4.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

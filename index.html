@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MyPortfolios — Wealth Dashboard</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: { sans: ["Inter", "ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "sans-serif"] },
+            colors: { gold: { DEFAULT: "#c9a227", soft: "#efe3b8" }, canvas: "#f8f7f9" },
+            boxShadow: {
+              soft: "0 10px 40px -16px rgba(46, 41, 78, 0.18), 0 2px 8px -4px rgba(46, 41, 78, 0.06)",
+              "soft-lg": "0 30px 70px -20px rgba(46, 41, 78, 0.28)"
+            },
+            borderRadius: { "3xl": "2rem" }
+          }
+        }
+      };
+    </script>
+    <script>
+      // Apply the persisted theme BEFORE first paint to avoid a flash.
+      (function () {
+        try {
+          var th = localStorage.getItem("myportfolios.theme") || "light";
+          document.documentElement.setAttribute("data-theme", th);
+        } catch (e) {}
+      })();
+    </script>
+
+    <style>
+      /* ============================ THEME TOKENS ============================ */
+      :root, [data-theme="light"] {
+        --bg: #f8f7f9; --card: #ffffff; --card-2: #f1f0f4;
+        --border: #ece9f0; --text: #0f172a; --text-muted: #475569; --text-faint: #94a3b8;
+        --track: #eef0f3; --pos: #059669; --neg: #f43f5e; --accent: #8b5cf6;
+        --zebra: rgba(124,58,237,0.04); --hover: rgba(124,58,237,0.06);
+        --chart-axis: #475569; --chart-grid: #eef0f3;
+        --shadow: 0 10px 40px -16px rgba(46,41,78,0.18), 0 2px 8px -4px rgba(46,41,78,0.06);
+        --shadow-lg: 0 30px 70px -20px rgba(46,41,78,0.28);
+      }
+      /* Dim / Midnight — deep charcoal-purple */
+      [data-theme="dim"] {
+        --bg: #1a161d; --card: #252029; --card-2: #2c2731;
+        --border: #352f3a; --text: #f3f1f6; --text-muted: #b9b2c2; --text-faint: #8b8395;
+        --track: #352f3a; --pos: #34d399; --neg: #fb7185; --accent: #8b5cf6;
+        --zebra: rgba(255,255,255,0.03); --hover: rgba(255,255,255,0.06);
+        --chart-axis: #b9b2c2; --chart-grid: #352f3a;
+        --shadow: 0 14px 44px -16px rgba(0,0,0,0.6), 0 2px 8px -4px rgba(0,0,0,0.45);
+        --shadow-lg: 0 34px 74px -20px rgba(0,0,0,0.72);
+      }
+      /* Contrast Dark — pure dark + gold accent */
+      [data-theme="dark"] {
+        --bg: #0f0f10; --card: #1c1c1e; --card-2: #242426;
+        --border: #2c2c2e; --text: #f5f5f7; --text-muted: #a1a1aa; --text-faint: #71717a;
+        --track: #2c2c2e; --pos: #34d399; --neg: #fb7185; --accent: #f0b429;
+        --zebra: rgba(255,255,255,0.03); --hover: rgba(255,255,255,0.05);
+        --chart-axis: #a1a1aa; --chart-grid: #2c2c2e;
+        --shadow: 0 14px 44px -16px rgba(0,0,0,0.7), 0 2px 8px -4px rgba(0,0,0,0.5);
+        --shadow-lg: 0 34px 74px -20px rgba(0,0,0,0.78);
+      }
+
+      html { scroll-behavior: smooth; }
+      body {
+        font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        letter-spacing: 0.01em; line-height: 1.6;
+        -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+        transition: background-color .25s ease, color .25s ease;
+      }
+      .tabular-nums { letter-spacing: 0; }
+      h1, h2, h3 { letter-spacing: -0.01em; }
+      ::-webkit-scrollbar { width: 10px; height: 10px; }
+      ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 9999px; border: 2px solid var(--bg); }
+
+      /* =================== DARK-THEME RE-SKIN (dim + dark) =================== */
+      [data-theme="dim"], [data-theme="dark"] { color-scheme: dark; }
+      :where([data-theme="dim"], [data-theme="dark"]) {
+        /* surfaces */
+      }
+      [data-theme="dim"] body, [data-theme="dark"] body { background-color: var(--bg); }
+
+      /* group selector helper applied to each rule below */
+      :is([data-theme="dim"],[data-theme="dark"]) .bg-white { background-color: var(--card) !important; }
+      :is([data-theme="dim"],[data-theme="dark"]) .bg-canvas { background-color: var(--bg) !important; }
+      :is([data-theme="dim"],[data-theme="dark"]) [class*="bg-canvas/"] { background-color: color-mix(in srgb, var(--bg) 82%, transparent) !important; }
+      :is([data-theme="dim"],[data-theme="dark"]) .bg-slate-50 { background-color: var(--card-2) !important; }
+      :is([data-theme="dim"],[data-theme="dark"]) .bg-slate-100 { background-color: var(--track) !important; }
+      :is([data-theme="dim"],[data-theme="dark"]) .bg-slate-50\/60, :is([data-theme="dim"],[data-theme="dark"]) .bg-slate-50\/40 { background-color: var(--card-2) !important; }
+
+      /* zebra striping + hovers */
+      :is([data-theme="dim"],[data-theme="dark"]) .bg-violet-50\/30 { background-color: var(--zebra) !important; }
+      :is([data-theme="dim"],[data-theme="dark"]) .hover\:bg-violet-50\/60:hover { background-color: var(--hover) !important; }
+      :is([data-theme="dim"],[data-theme="dark"]) .hover\:bg-slate-50:hover { background-color: var(--hover) !important; }
+      :is([data-theme="dim"],[data-theme="dark"]) .hover\:bg-white:hover { background-color: var(--hover) !important; }
+
+      /* text */
+      :is([data-theme="dim"],[data-theme="dark"]) :is(.text-slate-900,.text-slate-800,.text-slate-700) { color: var(--text) !important; }
+      :is([data-theme="dim"],[data-theme="dark"]) :is(.text-slate-600,.text-slate-500) { color: var(--text-muted) !important; }
+      :is([data-theme="dim"],[data-theme="dark"]) :is(.text-slate-400,.text-slate-300) { color: var(--text-faint) !important; }
+
+      /* borders + dividers + rings */
+      :is([data-theme="dim"],[data-theme="dark"]) :is(.border-slate-100,.border-slate-200) { border-color: var(--border) !important; }
+      :is([data-theme="dim"],[data-theme="dark"]) .divide-slate-100 > :not([hidden]) ~ :not([hidden]) { border-color: var(--border) !important; }
+      :is([data-theme="dim"],[data-theme="dark"]) .ring-slate-100 { --tw-ring-color: var(--border) !important; }
+
+      /* form controls */
+      :is([data-theme="dim"],[data-theme="dark"]) :is(input,select,textarea) { background-color: var(--card-2) !important; color: var(--text) !important; border-color: var(--border) !important; }
+      :is([data-theme="dim"],[data-theme="dark"]) ::placeholder { color: var(--text-faint) !important; }
+
+      /* P&L semantic colors — brighter on dark */
+      :is([data-theme="dim"],[data-theme="dark"]) :is(.text-emerald-600,.text-emerald-700,.text-emerald-500) { color: var(--pos) !important; }
+      :is([data-theme="dim"],[data-theme="dark"]) :is(.text-rose-500,.text-rose-600,.text-red-600) { color: var(--neg) !important; }
+
+      /* pastel pills/badges -> subtle dark tints */
+      :is([data-theme="dim"],[data-theme="dark"]) .bg-violet-50 { background-color: rgba(139,92,246,0.16) !important; }
+      :is([data-theme="dim"],[data-theme="dark"]) .bg-emerald-50 { background-color: rgba(52,211,153,0.15) !important; }
+      :is([data-theme="dim"],[data-theme="dark"]) :is(.bg-rose-50,.bg-red-50) { background-color: rgba(251,113,133,0.15) !important; }
+      :is([data-theme="dim"],[data-theme="dark"]) .bg-amber-50 { background-color: rgba(240,180,41,0.15) !important; }
+      :is([data-theme="dim"],[data-theme="dark"]) .text-violet-700 { color: #c4b5fd !important; }
+      :is([data-theme="dim"],[data-theme="dark"]) .text-violet-600 { color: var(--accent) !important; }
+
+      /* primary accent (Add button, active toggle) — gold in Contrast Dark */
+      :is([data-theme="dim"],[data-theme="dark"]) .bg-violet-500 { background-color: var(--accent) !important; }
+      :is([data-theme="dim"],[data-theme="dark"]) .hover\:bg-violet-600:hover { background-color: var(--accent) !important; filter: brightness(1.1); }
+      [data-theme="dark"] .bg-violet-500 { color: #1a1500 !important; }
+
+      /* MetricsSummary gradient cards: neutralize the white base, keep tonal tint */
+      :is([data-theme="dim"],[data-theme="dark"]) .from-white { --tw-gradient-from: var(--card) var(--tw-gradient-from-position) !important; --tw-gradient-to: rgb(0 0 0 / 0) var(--tw-gradient-to-position) !important; --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to) !important; }
+      :is([data-theme="dim"],[data-theme="dark"]) .to-violet-50\/40 { --tw-gradient-to: rgba(139,92,246,0.12) var(--tw-gradient-to-position) !important; }
+      :is([data-theme="dim"],[data-theme="dark"]) .to-emerald-50\/60 { --tw-gradient-to: rgba(52,211,153,0.12) var(--tw-gradient-to-position) !important; }
+      :is([data-theme="dim"],[data-theme="dark"]) .to-rose-50\/60 { --tw-gradient-to: rgba(251,113,133,0.12) var(--tw-gradient-to-position) !important; }
+      :is([data-theme="dim"],[data-theme="dark"]) .to-amber-50\/50 { --tw-gradient-to: rgba(240,180,41,0.12) var(--tw-gradient-to-position) !important; }
+
+      /* soft shadows */
+      :is([data-theme="dim"],[data-theme="dark"]) .shadow-soft { box-shadow: var(--shadow) !important; }
+      :is([data-theme="dim"],[data-theme="dark"]) .shadow-soft-lg { box-shadow: var(--shadow-lg) !important; }
+
+      /* Recharts: readable axis labels + grid (leave slice/bar fills vibrant) */
+      :is([data-theme="dim"],[data-theme="dark"]) .recharts-cartesian-axis-tick-value { fill: var(--chart-axis) !important; }
+      :is([data-theme="dim"],[data-theme="dark"]) .recharts-cartesian-grid line { stroke: var(--chart-grid) !important; }
+
+      body, .bg-white, .shadow-soft { transition: background-color .25s ease, border-color .25s ease, color .25s ease; }
+    </style>
+  </head>
+  <body class="bg-canvas text-slate-900 antialiased">
+    <div id="root"></div>
+    <script type="module" src="/src/index.jsx"></script>
+  </body>
+</html>
